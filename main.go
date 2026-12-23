@@ -59,7 +59,17 @@ func CreationMesure(n int) []Mesure {
 	}
 	return liste
 }
-
+func ImprimerDonnees(m []Mesure) {
+	fmt.Printf("   ----------------------\n")
+	for _, v := range m {
+		fmt.Printf("Voici les donnees: %v V, %v A, %v s\n", v.tension, v.courant, v.temps)
+		fmt.Printf("La resistance est %v ohm \n", calculerResistance(v))
+		fmt.Printf("La puissance est %v W \n \n", puissance(v))
+	}
+	fmt.Printf("La puissance la plus grande est : %v W\n", TrouverPuissance(m))
+	fmt.Printf("La tension moyenne est : %v V \n", TrouverTensionMoy(m))
+	fmt.Printf("Nbr de mesure qui sont superieur a 5W : %v \n", Superieur5W(m))
+}
 func main() {
 	// mesures := []Mesure{
 	// 	{12.0, 0.5, 0.0},
@@ -69,12 +79,5 @@ func main() {
 	// 	{24.0, 1.2, 4.0},
 	// }
 	mesures := CreationMesure(5)
-	for _, v := range mesures {
-		fmt.Printf("Voici les donnees: %v V, %v A, %v s\n", v.tension, v.courant, v.temps)
-		fmt.Printf("La resistance est %v ohm \n", calculerResistance(v))
-		fmt.Printf("La puissance est %v W \n \n", puissance(v))
-	}
-	fmt.Printf("La puissance la plus grande est : %v W\n", TrouverPuissance(mesures))
-	fmt.Printf("La tension moyenne est : %v V \n", TrouverTensionMoy(mesures))
-	fmt.Printf("Nbr de mesure qui sont superieur a 5W : %v \n", Superieur5W(mesures))
+	ImprimerDonnees(mesures)
 }
