@@ -1,6 +1,8 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type Compte struct {
 	nom        string
@@ -15,11 +17,14 @@ func deposer(compte *Compte, montant float64) {
 }
 
 func retirer(compte *Compte, montant float64) {
-	if compte.solde < montant {
-		return
+	switch {
+	case compte.solde < montant:
+		fmt.Printf("Le montant a retirer est trop gros\n")
+	default:
+		compte.solde -= montant
+		compte.solde -= montant
+		compte.historique = append(compte.historique, -montant)
 	}
-	compte.solde -= montant
-	compte.historique = append(compte.historique, -montant)
 }
 
 func afficherHistorique(compte Compte) {
@@ -45,10 +50,11 @@ func afficherCompte(compte Compte) {
 	fmt.Printf("Numero du compte : %v\n", compte.numero)
 	fmt.Printf("Historique des transactions du compte : %v\n", compte.historique)
 }
+
 func main() {
 	compte1 := Compte{"Joe", 3500.00, 25, []float64{}}
 	deposer(&compte1, 250)
-	retirer(&compte1, 1000)
+	retirer(&compte1, 100000)
 	afficherHistorique(compte1)
 	calculerMoyenne(compte1)
 	afficherCompte(compte1)
