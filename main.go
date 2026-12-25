@@ -1,83 +1,55 @@
 package main
 
-import (
-	"fmt"
-	"math"
-	"math/rand"
-	"sort"
-)
+import "fmt"
 
-type Mesure struct {
-	tension float64
-	courant float64
-	temps   float64
+type Compte struct {
+	nom        string
+	solde      float64
+	numero     int
+	historique []float64
 }
 
-func calculerResistance(m Mesure) float64 {
-	return math.RoundToEven(m.tension / m.courant)
+func deposer(compte *Compte, montant float64) {
+	compte.solde += montant
+	compte.historique = append(compte.historique, montant)
 }
 
-func puissance(m Mesure) float64 {
-	return math.RoundToEven(m.tension * m.courant)
-}
-
-func TrouverPuissance(m []Mesure) float64 {
-	var liste []float64
-	for _, v := range m {
-		liste = append(liste, puissance(v))
+func retirer(compte *Compte, montant float64) {
+	if compte.solde < montant {
+		return
 	}
-	sort.Float64s(liste)
-	return liste[len(liste)-1]
+	compte.solde -= montant
+	compte.historique = append(compte.historique, -montant)
 }
 
-func TrouverTensionMoy(m []Mesure) float64 {
-	var rep float64
-	for _, v := range m {
-		rep += v.tension
+func afficherHistorique(compte Compte) {
+	fmt.Println(compte.historique)
+	var total float64
+	for _, v := range compte.historique {
+		total += v
 	}
-	return rep / (float64(len(m)))
+	fmt.Println(total)
 }
 
-func Superieur5W(m []Mesure) int {
-	var nbr int
-	for _, v := range m {
-		if puissance(v) >= 5 {
-			nbr++
-		}
+func calculerMoyenne(compte Compte) {
+	var total float64
+	for _, v := range compte.historique {
+		total += v
 	}
-	return nbr
+	fmt.Println(total / float64(len(compte.historique)))
 }
 
-func CreationMesure(n int) []Mesure {
-	var liste []Mesure
-	for range n {
-		var x Mesure
-		x.tension = float64(rand.Intn(20))
-		x.courant = float64(rand.Intn(20))
-		x.temps = float64(rand.Intn(20))
-		liste = append(liste, x)
-	}
-	return liste
-}
-func ImprimerDonnees(m []Mesure) {
-	fmt.Printf("   ----------------------\n")
-	for _, v := range m {
-		fmt.Printf("Voici les donnees: %v V, %v A, %v s\n", v.tension, v.courant, v.temps)
-		fmt.Printf("La resistance est %v ohm \n", calculerResistance(v))
-		fmt.Printf("La puissance est %v W \n \n", puissance(v))
-	}
-	fmt.Printf("La puissance la plus grande est : %v W\n", TrouverPuissance(m))
-	fmt.Printf("La tension moyenne est : %v V \n", TrouverTensionMoy(m))
-	fmt.Printf("Nbr de mesure qui sont superieur a 5W : %v \n", Superieur5W(m))
+func afficherCompte(compte Compte) {
+	fmt.Printf("Nom du proprietaire : %v\n", compte.nom)
+	fmt.Printf("Solde dans le compte : %v\n", compte.solde)
+	fmt.Printf("Numero du compte : %v\n", compte.numero)
+	fmt.Printf("Historique des transactions du compte : %v\n", compte.historique)
 }
 func main() {
-	// mesures := []Mesure{
-	// 	{12.0, 0.5, 0.0},
-	// 	{5.0, 0.2, 1.0},
-	// 	{9.0, 0.3, 2.0},
-	// 	{3.3, 0.1, 3.0},
-	// 	{24.0, 1.2, 4.0},
-	// }
-	mesures := CreationMesure(5)
-	ImprimerDonnees(mesures)
+	compte1 := Compte{"Joe", 3500.00, 25, []float64{}}
+	deposer(&compte1, 250)
+	retirer(&compte1, 1000)
+	afficherHistorique(compte1)
+	calculerMoyenne(compte1)
+	afficherCompte(compte1)
 }
